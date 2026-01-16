@@ -1,0 +1,38 @@
+<div class="min-h-screen flex flex-col bg-gray-50 font-sans text-gray-900">
+  <app-header></app-header>
+
+  <main class="flex-grow">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Sticky Footer -->
+  <footer
+    class="sticky bottom-0 bg-white border-t border-gray-200 px-8 py-4 shadow-[0_-8px_30px_rgba(0,0,0,0.04)] z-50">
+    <div class="container mx-auto max-w-6xl flex justify-between items-center">
+      <div class="text-xs text-gray-400 font-medium">
+        © 2026 Rivo-Benchmark Inc. layout v2.0
+      </div>
+      <div class="flex items-center space-x-6 text-sm">
+        <div class="flex items-center space-x-2">
+          <span class="text-gray-500">LCP:</span>
+          <span class="font-mono font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">{{ metrics().lcp }}ms</span>
+        </div>
+        <div class="w-px h-4 bg-gray-300"></div>
+        <div class="flex items-center space-x-2">
+          <span class="text-gray-500">Processing Time:</span>
+          <span class="font-mono font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded">{{ (metrics().processingTime /
+            1000) | number:'1.2-2' }}s</span>
+        </div>
+        <div class="w-px h-4 bg-gray-300"></div>
+        <div class="flex items-center space-x-2">
+          <span class="w-2 h-2 rounded-full"
+            [ngClass]="metrics().lcp > 0 && metrics().lcp < 2500 ? 'bg-green-500' : 'bg-yellow-500'"></span>
+          <span class="font-medium"
+            [ngClass]="metrics().lcp > 0 && metrics().lcp < 2500 ? 'text-green-700' : 'text-yellow-700'">
+            {{ metrics().lcp > 0 && metrics().lcp < 2500 ? 'Optimal' : (metrics().lcp===0 ? 'Calculating...'
+              : 'Needs Review' ) }} </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>

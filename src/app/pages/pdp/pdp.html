@@ -1,0 +1,139 @@
+<div class="container mx-auto px-4 py-8">
+    <!-- Loader -->
+    <div *ngIf="loading()" class="flex justify-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-blue-600"></div>
+    </div>
+
+    <div *ngIf="!loading() && product()" class="max-w-7xl mx-auto">
+        <!-- Breadcrumbs -->
+        <nav class="flex text-sm mb-8 text-gray-500">
+            <a routerLink="/" class="hover:text-blue-600 transition-colors">Home</a>
+            <span class="mx-3 text-gray-300">/</span>
+            <a routerLink="/category/55873" class="hover:text-blue-600 transition-colors">Products</a>
+            <span class="mx-3 text-gray-300">/</span>
+            <span class="text-gray-900 font-semibold truncate max-w-xs">{{ product().attributes?.name || product().name
+                }}</span>
+        </nav>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-16">
+            <!-- Image Gallery -->
+            <div
+                class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 flex items-center justify-center relative overflow-hidden group">
+                <div class="absolute inset-0 bg-gray-50/50 group-hover:bg-transparent transition-colors duration-500">
+                </div>
+                <!-- Try multiple image sources -->
+                <img *ngIf="product().attributes?.image || product().image || product().media_gallery?.[0]?.file"
+                    [src]="product().attributes?.image || product().image || ('https://media.box.co.uk/product' + product().media_gallery[0].file)"
+                    [alt]="product().attributes?.name || product().name" fetchpriority="high" decoding="async"
+                    width="500" height="500"
+                    class="relative z-10 max-h-[500px] w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            </div>
+
+            <!-- Product Info -->
+            <div class="flex flex-col">
+                <!-- Brand Badge -->
+                <div class="mb-2">
+                    <span
+                        class="text-blue-600 font-bold uppercase tracking-wider text-xs bg-blue-50 px-3 py-1 rounded-full">
+                        {{ product().attributes?.brand || product().brand || 'MOZA' }}
+                    </span>
+                </div>
+
+                <!-- Product Name -->
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-6 leading-tight">
+                    {{ product().attributes?.name || product().name }}
+                </h1>
+
+                <!-- Price & Stock -->
+                <div class="flex items-end space-x-4 mb-8 pb-8 border-b border-gray-100">
+                    <div class="text-5xl font-bold text-gray-900 tracking-tight">
+                        £{{ (product().price?.price || product().attributes?.price || product().price) | number:'1.2-2'
+                        }}
+                    </div>
+                    <div *ngIf="product().attributes?.stock_msg || product().stock_msg"
+                        class="px-4 py-1.5 bg-green-100 text-green-800 rounded-lg text-sm font-bold flex items-center mb-2">
+                        <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                        {{ product().attributes?.stock_msg || product().stock_msg || 'In Stock' }}
+                    </div>
+                </div>
+
+                <!-- Product Highlights/Description -->
+                <div class="prose prose-blue max-w-none text-gray-600 mb-8">
+                    <h3 class="font-bold text-gray-900 mb-3 text-lg">Product Highlights</h3>
+
+                    <!-- Highlights from listing_highlights_section -->
+                    <div *ngIf="hasHighlights()">
+                        <ul class="space-y-2 list-none pl-0">
+                            <li *ngFor="let highlight of parseHighlights(product().attributes.listing_highlights_section)"
+                                class="flex items-start">
+                                <svg class="w-5 h-5 text-green-500 mr-3 mt-0.5 flex-shrink-0" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span>{{ highlight }}</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Fallback to description if no highlights -->
+                    <div *ngIf="!hasHighlights() && getDescription()"
+                        class="text-gray-700 leading-relaxed prose prose-sm max-w-none" [innerHTML]="getDescription()">
+                    </div>
+
+                    <!-- Fallback message if no data -->
+                    <p *ngIf="!hasHighlights() && !getDescription()" class="text-gray-500 italic">
+                        No detailed description available for this product.
+                    </p>
+
+                    <!-- Additional product attributes -->
+                    <div *ngIf="product().attributes" class="mt-6 space-y-2">
+                        <div *ngIf="product().attributes.manufacturer" class="flex items-center text-sm">
+                            <span class="font-semibold text-gray-700 mr-2">Manufacturer:</span>
+                            <span class="text-gray-600">{{ product().attributes.manufacturer }}</span>
+                        </div>
+                        <div *ngIf="product().attributes.model" class="flex items-center text-sm">
+                            <span class="font-semibold text-gray-700 mr-2">Model:</span>
+                            <span class="text-gray-600">{{ product().attributes.model }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="mt-auto flex space-x-4">
+                    <button
+                        class="flex-1 bg-gray-900 text-white px-8 py-5 rounded-xl font-bold text-lg hover:bg-blue-600 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 duration-300 flex items-center justify-center">
+                        Add to Basket
+                    </button>
+                    <button
+                        class="px-6 py-5 border border-gray-200 rounded-xl hover:bg-gray-50 hover:border-red-200 hover:text-red-500 transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- SKU & Shipping -->
+                <div
+                    class="mt-8 pt-6 border-t border-gray-100 flex justify-between text-xs text-gray-400 uppercase tracking-widest font-semibold">
+                    <p>SKU: {{ product().sku || product().attributes?.sku || 'N/A' }}</p>
+                    <p>Free Shipping</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!loading() && !product()" class="flex flex-col items-center justify-center py-20">
+        <svg class="w-16 h-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <h2 class="text-2xl font-bold text-gray-900 mb-2">Product Not Found</h2>
+        <p class="text-gray-500 mb-6">Sorry, we couldn't load this product.</p>
+        <a routerLink="/" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            Return to Home
+        </a>
+    </div>
+</div>
